@@ -2,17 +2,29 @@
 
 把一份书单交给电脑，按约定的时间、来源和调用上限逐本制作学习包。默认交付到本机，默认永不分享。只想读一本书，可以单独使用 [Deep Book Tutor](https://github.com/iamzhangg/deep-book-tutor)。
 
-**版本 0.1.0** · [发行页](https://github.com/iamzhangg/giometry-agent/releases/tag/v0.1.0) · [更新日志](CHANGELOG.md) · [安装、升级与停用](references/install.md)
+**版本 0.1.1** · [发行页](https://github.com/iamzhangg/giometry-agent/releases/tag/v0.1.1) · [更新日志](CHANGELOG.md) · [安装、升级与停用](references/install.md)
+
+[几何书屋](https://giometry.duckdns.org/home) · [免登录试读](https://giometry.duckdns.org/demo) · [图文入门](https://giometry.duckdns.org/guide#plan) · [复制指令](https://giometry.duckdns.org/guide#prompts)
+
+适合需要批量制作、定时取书或监听文件夹的人。阅读现成课程无需安装。首次试跑请用一篇自己的短文，按下方说明安装两套技能，再把这段话发给助手。
+
+```text
+请用 $giometry-agent 检查环境，为我选的这篇短文建立一个本地草稿，每天最多调用 4 次。列出编号、来源和交付位置，等我确认。不要启动、联网、注册定时任务或公开。
+```
+
+![演示书屋中为计划创建一个 Agent 的入口](https://giometry.duckdns.org/tour/agents-f685b3742373.webp)
+
+几何书屋当前开放私人投递和目录监听，自动分享总开关关闭。阅读示例不调用模型，制作可能按你的模型账号计费。请分别确认书源、模型处理、上传与公开权限。
 
 ## 首次安装
 
-1. 下载 [giometry-agent-v0.1.0.zip](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.0/giometry-agent-v0.1.0.zip) 和 [对应校验文件](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.0/giometry-agent-v0.1.0.zip.sha256)，再从 [Deep Book Tutor 0.9.0](https://github.com/iamzhangg/deep-book-tutor/releases/tag/v0.9.0) 取得配套 ZIP 和同名 `.zip.sha256`。
+1. 下载 [giometry-agent-v0.1.1.zip](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.1/giometry-agent-v0.1.1.zip) 和 [对应校验文件](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.1/giometry-agent-v0.1.1.zip.sha256)，再从 [Deep Book Tutor 0.10.0](https://github.com/iamzhangg/deep-book-tutor/releases/tag/v0.10.0) 取得配套 ZIP 和同名 `.zip.sha256`。
 2. 在下载目录运行下方 PowerShell 命令。将每个哈希与对应校验文件首列逐位比对，忽略大小写。不一致就停止安装。
 3. 将两个压缩包各自的顶层文件夹放进项目的 `.agents/skills/`。确认 `giometry-agent/SKILL.md` 与 `deep-book-tutor/SKILL.md` 位于同一级，重新加载宿主。安装过预览版的用户先按文末步骤停用旧计划。
 
 ```powershell
-Get-FileHash .\giometry-agent-v0.1.0.zip -Algorithm SHA256
-Get-FileHash .\deep-book-tutor-v0.9.0.zip -Algorithm SHA256
+Get-FileHash .\giometry-agent-v0.1.1.zip -Algorithm SHA256
+Get-FileHash .\deep-book-tutor-v0.10.0.zip -Algorithm SHA256
 ```
 
 使用 Python 3.10+，在运行计划的系统账号下安装并登录 Codex CLI。从项目目录执行以下命令。后续命令均在 `giometry-agent` 目录运行。
@@ -52,7 +64,7 @@ python -X utf8 scripts/agent.py show ID
 
 - **每日一本**　“请用 $giometry-agent 清点我指定的文件夹，按文件名排序，每天当地时间 10 点开始一本，每日最多调用 8 次。仅生成草稿，告诉我第一本、时区和重复项。只在本机交付。”清点会固定当前批次。后续新文件需要另用[监听计划](references/sources.md)。
 - **按书名或主题找书**　“允许联网，从内置书源核对 Plato 的 Crito 英文全文及译者，先报告版本，不调用制作模型。”也可要求“从授权候选中选两本入门哲学读物，解释选择理由”。网络默认关闭，授权取书后创建通用草稿就可能下载并缓存全文。内置网络候选仅有 Crito、Apology、Phaedo，支持另配已核对的镜像。断链、试读或版本不明时按原序号补书。详见[书源范围](references/sources.md)。
-- **投递到私人书架**　“将这个计划配对到我指定的几何书屋，允许私人投递，不附原文，永不分享。请先告诉我如何在网页确认。”需要站点启用试点及进阶会员或主账号。在私人终端输入一次性码，不发到聊天。配对后核对网页授权、私人回执和回读结果。详见[书架投递](references/private-room.md)与[自建私站](references/private-site.md)。
+- **投递到私人书架**　“将这个计划配对到我指定的几何书屋，允许私人投递，不附原文，永不分享。请先告诉我如何在网页确认。”需要站点开放私人投递，账号为进阶会员或主账号。在私人终端输入一次性码，不发到聊天。配对后核对网页授权、私人回执和回读结果。详见[书架投递](references/private-room.md)与[自建私站](references/private-site.md)。
 
 ## 权限与分享
 

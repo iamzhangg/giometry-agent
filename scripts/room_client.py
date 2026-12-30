@@ -17,12 +17,13 @@ import tutor
 
 def _request(profile, route, value=None, *, page=False):
     # Never persist server diagnostics, which may echo credentials or book content.
+    code = None
     try:
         headers = {'Content-Type': 'application/json'}
         if 'token' in profile:
             headers['Authorization'] = 'Bearer ' + profile['token']
         body = None if value is None else json.dumps(value, ensure_ascii=False).encode()
-        code, raw, _ = publish.http(profile['base_url'] + 'v1/' + route, body, headers)
+        code, raw, meta = publish.http(profile['base_url'] + 'v1/' + route, body, headers)
         if code != 200:
             raise ValueError()
         result = raw if page else json.loads(raw)
@@ -30,6 +31,8 @@ def _request(profile, route, value=None, *, page=False):
             raise ValueError()
         return result
     except Exception:
+        if code == 429 and hasattr(publish, 'budget_message'):
+            raise RuntimeError(publish.budget_message(meta)) from None
         raise RuntimeError('书屋请求失败，请核对地址、配对授权、容量和网络后重试') from None
 
 
@@ -205,18 +208,29 @@ def _send(folder, data, job):
     require(receipt['url'] == url and receipt['source_sha256'] == job['sha']
             and receipt['revision'] == job['revision'] and receipt['book_id'] == key,
             '私人上传回执不匹配')
-    require(publish.http(url)[0] in (303, 401, 403), '未确认私人阅读保护')
-    raw = _request(profile, route + '/page', page=True)
-    require(len(raw) == receipt['bytes'] and hashlib.sha256(raw).hexdigest() == receipt['sha256'],
-            '书屋回读校验失败，请检查文件摘要')
-    # A previously verified page is byte-identical, even if local work files were cleaned.
-    if not prior:
-        payload = page_payload(raw)
-        require(payload['book'] == package['book'] and payload['revision'] == job['revision']
-                and payload['source_reader'] == package['source_reader']
-                and payload['session'] == tutor.empty_session(package['book'])
-                and payload['cloud_sync'] is True and payload['shared'] is False,
-                '书屋回读校验失败，请检查版本、原文和学习记录')
+    try:
+        code, _, meta = publish.http(url)
+        if hasattr(publish, 'check_budget'):
+            publish.check_budget(code, meta)
+        require(code in (303, 401, 403), '未确认私人阅读保护')
+        if hasattr(publish, 'readback'):
+            raw = publish.readback(profile['base_url'] + 'v1/' + route + '/page', receipt,
+                                   {'Authorization': 'Bearer ' + profile['token']})
+        else:  # Protocol 1 with a pre-resume Tutor installation.
+            raw = _request(profile, route + '/page', page=True)
+            require(len(raw) == receipt['bytes'] and hashlib.sha256(raw).hexdigest() == receipt['sha256'],
+                    '书屋回读校验失败，请检查文件摘要')
+        # A previously verified page is byte-identical, even if local work files were cleaned.
+        if not prior:
+            payload = page_payload(raw)
+            require(payload['book'] == package['book'] and payload['revision'] == job['revision']
+                    and payload['source_reader'] == package['source_reader']
+                    and payload['session'] == tutor.empty_session(package['book'])
+                    and payload['cloud_sync'] is True and payload['shared'] is False,
+                    '书屋回读校验失败，请检查版本、原文和学习记录')
+    except Exception as exc:
+        reason = str(exc) if type(exc) is ValueError else '书屋连接失败'
+        raise RuntimeError(f'已上传，验证未完成。{reason}。恢复后仅需补投核验，勿重复上传') from None
     result = dict(state='verified', url=url, sha256=receipt['sha256'], checked=p.stamp())
     policy = remote.get('policy')
     if data['room'].get('sharing', True) and job.get('share_allowed', True) and isinstance(policy, dict) and policy.get('mode') not in (None, 'never') and not job.get('historical'):

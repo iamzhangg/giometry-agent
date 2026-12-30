@@ -2,7 +2,7 @@
 
 把一份书单交给电脑，按约定的时间、来源和调用上限逐本制作学习包。默认交付到本机，默认永不分享。只想读一本书，可以单独使用 [Deep Book Tutor](https://github.com/iamzhangg/deep-book-tutor)。
 
-**版本 0.1.1** · [发行页](https://github.com/iamzhangg/giometry-agent/releases/tag/v0.1.1) · [更新日志](CHANGELOG.md) · [安装、升级与停用](references/install.md)
+**版本 0.1.2** · [发行页](https://github.com/iamzhangg/giometry-agent/releases/tag/v0.1.2) · [更新日志](CHANGELOG.md) · [安装、升级与停用](references/install.md)
 
 [几何书屋](https://giometry.duckdns.org/home) · [免登录试读](https://giometry.duckdns.org/demo) · [图文入门](https://giometry.duckdns.org/guide#plan) · [复制指令](https://giometry.duckdns.org/guide#prompts)
 
@@ -18,13 +18,13 @@
 
 ## 首次安装
 
-1. 下载 [giometry-agent-v0.1.1.zip](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.1/giometry-agent-v0.1.1.zip) 和 [对应校验文件](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.1/giometry-agent-v0.1.1.zip.sha256)，再从 [Deep Book Tutor 0.10.0](https://github.com/iamzhangg/deep-book-tutor/releases/tag/v0.10.0) 取得配套 ZIP 和同名 `.zip.sha256`。
+1. 下载 [giometry-agent-v0.1.2.zip](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.2/giometry-agent-v0.1.2.zip) 和 [对应校验文件](https://github.com/iamzhangg/giometry-agent/releases/download/v0.1.2/giometry-agent-v0.1.2.zip.sha256)，再从 [Deep Book Tutor 0.10.1](https://github.com/iamzhangg/deep-book-tutor/releases/tag/v0.10.1) 取得配套 ZIP 和同名 `.zip.sha256`。
 2. 在下载目录运行下方 PowerShell 命令。将每个哈希与对应校验文件首列逐位比对，忽略大小写。不一致就停止安装。
 3. 将两个压缩包各自的顶层文件夹放进项目的 `.agents/skills/`。确认 `giometry-agent/SKILL.md` 与 `deep-book-tutor/SKILL.md` 位于同一级，重新加载宿主。安装过预览版的用户先按文末步骤停用旧计划。
 
 ```powershell
-Get-FileHash .\giometry-agent-v0.1.1.zip -Algorithm SHA256
-Get-FileHash .\deep-book-tutor-v0.10.0.zip -Algorithm SHA256
+Get-FileHash .\giometry-agent-v0.1.2.zip -Algorithm SHA256
+Get-FileHash .\deep-book-tutor-v0.10.1.zip -Algorithm SHA256
 ```
 
 使用 Python 3.10+，在运行计划的系统账号下安装并登录 Codex CLI。从项目目录执行以下命令。后续命令均在 `giometry-agent` 目录运行。
@@ -71,6 +71,8 @@ python -X utf8 scripts/agent.py show ID
 模型处理、私人投递、附带原文和公开分享分别授权。配对不能登录会员网页或读取学习记录。会员在“我的 Agent”核对书目和版本，选择永不分享、人工确认、自动分享、条件分享或自主判断。自动类先观察，只有站点和会员都允许实发，符合条件的新作品才会自动公开。只有 `shared` 表示已分享。自主判断依据固定检查项，复杂条件请用人工确认。见[分享规则与撤下](references/sharing.md)。
 
 ## 常见问题
+
+**书已投递，但验证中断怎么办？** 保留本地成果和原计划。核对书屋授权、分享策略、流量以及原任务状态后，运行 `python -X utf8 scripts/agent.py push ID 序号`，用实际计划编号和书目序号替换占位符。程序先核对回执，缺失时可能补投。已授权的自动分享仍按原策略执行。用 `show ID` 核对对应书目的远端状态，只有 `verified` 表示私人回读已通过。详见[书架投递](references/private-room.md)。
 
 **定时任务为何没执行？** Windows 需任务计划程序、电脑开机和运行账号已登录。经许可可运行 `python -X utf8 scripts/agent.py doctor --check-scheduler` 创建并注销临时任务。启动后核对 `scheduler.registered` 和下次时间。到点表示允许开始，交付时间以回执为准。其他平台仅建议立即处理单本。
 
